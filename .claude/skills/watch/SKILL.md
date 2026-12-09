@@ -21,6 +21,7 @@ This copy is adapted for cloud sessions, where the user is usually on their phon
 4. Reels are short: default `balanced` is fine. Read **every** listed frame (in parallel), combine with the transcript, and answer concisely — the user reads on a phone.
 5. Known platform behavior from cloud IPs: Instagram public reels and TikTok download fine anonymously. Private/age-gated posts need cookies (`--cookies FILE`). YouTube serves metadata/captions but **blocks media download (403)** from cloud IPs — use `--detail transcript` for captioned videos, or the Gemini engine (handles YouTube URLs natively) if a key is configured. Remove the work dir afterwards.
 6. Network: the session's environment must allow general internet access (video CDNs use many hostnames). If yt-dlp reports a proxy refusal / 403 from the egress proxy, tell the user the environment's network access needs to be "unrestricted" (or "Full").
+7. Gemini 503 ("high demand") or 429: before offering `--engine local`, retry once with another video-capable model, e.g. `WATCH_GEMINI_MODEL=gemini-3.8-flash` or `gemini-3.7-flash` (default here is `gemini-3.5-flash`). `*-lite` models cannot watch video.
 
 ## Resolve the skill and interpreter
 
