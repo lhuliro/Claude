@@ -1,6 +1,6 @@
 ---
 name: watch
-description: Watch a video (URL or local path). Downloads with yt-dlp, extracts auto-scaled frames with ffmpeg, pulls the transcript from captions (or local WhisperX / cloud Whisper fallback), and hands the result to the agent so it can answer questions about what's in the video. With a Gemini API key, Google's agentic video model watches the full video instead.
+description: Watch a video (URL or local path), e.g. an Instagram reel, TikTok, YouTube Short or video link the user pastes. Downloads with yt-dlp, extracts auto-scaled frames with ffmpeg, pulls the transcript from captions (or local WhisperX / cloud Whisper fallback), and hands the result to the agent so it can answer questions about what's in the video. With a Gemini API key, Google's agentic video model watches the full video instead.
 license: MIT
 allowed-tools: Bash, Read, AskUserQuestion
 metadata:
@@ -15,13 +15,14 @@ Run the bundled Python script. With the **gemini** engine (a `GEMINI_API_KEY` is
 
 This copy is adapted for cloud sessions, where the user is usually on their phone and sends Instagram Reels, TikToks or Shorts links. The container is fresh each session, so:
 
-1. A SessionStart hook runs `scripts/cloud-bootstrap.sh --bg`, which installs ffmpeg, the latest yt-dlp (+curl-cffi, deno), writes default config (`WATCH_ENGINE=auto`, `balanced`, `whisperx`, `WATCH_WHISPERX_VAD=pyannote`) and installs local WhisperX. Before the first watch in a session, check `~/.cache/watch/bootstrap.done`. If it is missing, run `bash "${SKILL_DIR}/scripts/cloud-bootstrap.sh"` in the foreground (it waits for a running background copy via a lock; ~30 s warm, 1–3 min cold). If `~/.cache/watch/bootstrap.failed` exists, read `~/.cache/watch/bootstrap.log`.
+1. `scripts/cloud-bootstrap.sh` installs ffmpeg, the latest yt-dlp (+curl-cffi, deno), writes default config (`WATCH_ENGINE=auto`, `balanced`, `whisperx`, `WATCH_WHISPERX_VAD=pyannote`) and installs local WhisperX. A repository SessionStart hook may already have started it with `--bg`; when the skill comes from the user's account (no hook), nothing has. Before the first watch in a session, check `~/.cache/watch/bootstrap.done`. If it is missing, run `bash "${SKILL_DIR}/scripts/cloud-bootstrap.sh"` in the foreground (it waits for a running background copy via a lock; ~30 s warm, 1–3 min cold). If `~/.cache/watch/bootstrap.failed` exists, read `~/.cache/watch/bootstrap.log`.
 2. **Skip the first-run wizard** in cloud sessions: the bootstrap already chose the defaults, so do not ask engine/detail/backend questions. Just run `watch.py`.
 3. Use the `--question` the user gave; if they only pasted a link, use something like "Summarize this video: what happens, what is said, on-screen text, and the hook/format".
 4. Reels are short: default `balanced` is fine. Read **every** listed frame (in parallel), combine with the transcript, and answer concisely — the user reads on a phone.
 5. Known platform behavior from cloud IPs: Instagram public reels and TikTok download fine anonymously. Private/age-gated posts need cookies (`--cookies FILE`). YouTube serves metadata/captions but **blocks media download (403)** from cloud IPs — use `--detail transcript` for captioned videos, or the Gemini engine (handles YouTube URLs natively) if a key is configured. Remove the work dir afterwards.
 6. Network: the session's environment must allow general internet access (video CDNs use many hostnames). If yt-dlp reports a proxy refusal / 403 from the egress proxy, tell the user the environment's network access needs to be "unrestricted" (or "Full").
 7. Gemini failures (503 "high demand", 429, network drop): retry once with another video-capable model, e.g. `WATCH_GEMINI_MODEL=gemini-3.8-flash` or `gemini-3.7-flash` (default here is `gemini-3.5-flash`; `*-lite` models cannot watch video). If that also fails, **in cloud sessions do not ask: rerun automatically with `--engine local`** (the user is on a phone and asked for this) and add one line saying Gemini was unavailable so you used frames + transcript. Still respect an explicit request to use only Gemini or only local.
+8. Where this runs: it needs a shell with internet access (Claude Code on the web, desktop or terminal). In Claude chat or Cowork, if a test download is blocked, tell the user to send the link in a Claude Code session instead. On the user's own Mac or PC, do not run the Linux bootstrap; use the normal first-run setup below. If no `GEMINI_API_KEY` is set in this environment, the local engine is used, which is fine.
 
 ## Resolve the skill and interpreter
 
