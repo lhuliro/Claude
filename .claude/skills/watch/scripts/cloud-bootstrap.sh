@@ -65,6 +65,7 @@ set_default WATCH_ENGINE auto          # Gemini when GEMINI_API_KEY resolves, el
 set_default WATCH_DETAIL balanced
 set_default WATCH_WHISPER_BACKEND whisperx
 set_default WATCH_WHISPERX_VAD pyannote # silero needs github.com via torch.hub, often blocked in sandboxes
+set_default WATCH_GEMINI_MODEL gemini-3.5-flash  # 3.7/3.8-flash often 503 "high demand" on free keys
 # Gemini key through the cloud proxy: if a network secret for generativelanguage.googleapis.com
 # is configured, the proxy injects the real key, so a placeholder is enough locally.
 # Detect it automatically: with a placeholder key, a models call only succeeds if the proxy injected the real one.
