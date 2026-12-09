@@ -23,6 +23,7 @@ Upstream's 249 tests pass against these scripts.
 ## Optional: Gemini engine
 With a Gemini key the whole video (picture + sound) is analysed by Google's model, and
 YouTube works. In a cloud session, add the key as a network secret for host
-`generativelanguage.googleapis.com` (header `x-goog-api-key`), then put
-`GEMINI_API_KEY=proxy-injected` in `~/.config/watch/.env` (or set env var
-`WATCH_GEMINI_VIA_PROXY=1` on the environment so the bootstrap writes it).
+`generativelanguage.googleapis.com` (header `x-goog-api-key`). The bootstrap detects it
+automatically (a placeholder-key request succeeds only when the proxy injects the real key)
+and writes `GEMINI_API_KEY=proxy-injected` to `~/.config/watch/.env`.
+If Gemini returns 503 (overloaded), retry later or rerun with `--engine local`.
