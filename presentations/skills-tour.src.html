@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" data-register="editorial">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five new Claude skills — what we did and how to use them</title>
+<meta name="claude:search" content="A 19-slide presentation deck explaining five newly installed Claude Code skills: caveman, i-have-adhd, visual-explainer, archify and Understand-Anything. Swipe or use arrow keys to move through slides showing what was installed, before-and-after reply examples, a cheat sheet and next steps. Editorial serif layout with a coral accent.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111111'/%3E%3Cpath d='M18 44V20h16a8 8 0 0 1 0 16H18' fill='none' stroke='%23ff6e50' stroke-width='5'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --font-display: 'Instrument Serif', Georgia, serif; /* headings only; reading text stays sans */
+    --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --bg: #fbfbf9; --surface: #f1f0ec; --border: #e2e0da; --border-bright: #8c8a85;
+    --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --accent-dim: rgba(204,52,24,.12);
+    --ok: #1d7443; --risk: #a01d48;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0f; --surface: #1a1a19; --border: #2b2a28; --border-bright: #696763;
+      --text: #f2f0eb; --text-dim: #a4a19b; --accent: #ff6e50; --accent-dim: rgba(255,110,80,.14);
+      --ok: #6cc492; --risk: #f57fa2;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); color: var(--text); background: var(--bg); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent-dim); }
+
+  /* ===== ENGINE ===== */
+  .deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  .slide {
+    height: 100dvh; scroll-snap-align: start; overflow: hidden; position: relative; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 2.5vh, 28px);
+    padding: clamp(40px, 7vh, 88px) clamp(32px, 8vw, 128px);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .js .slide { opacity: 0; transform: translateY(32px); }
+  .slide.visible { opacity: 1; transform: none; }
+  .js .slide .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .slide.visible .reveal { opacity: 1; transform: none; }
+  .slide.visible .reveal:nth-child(2) { transition-delay: .08s; }
+  .slide.visible .reveal:nth-child(3) { transition-delay: .16s; }
+  .slide.visible .reveal:nth-child(4) { transition-delay: .24s; }
+
+  /* ===== DELIVERY CHECK: reduced motion doubles as the fit test ===== */
+  @media (prefers-reduced-motion: reduce) {
+    .deck { scroll-behavior: auto; }
+    .slide, .slide .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .slide[data-slide-check] { outline: 4px solid var(--risk); outline-offset: -4px; }
+    .slide[data-slide-check="auto-fit"] { outline-color: var(--accent); }
+    .slide[data-slide-check]::after {
+      content: attr(data-slide-check-label); position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 6px 10px; border-radius: 4px; color: var(--bg); background: var(--risk); font: 600 12px/1.2 var(--font-mono); pointer-events: none;
+    }
+    .slide[data-slide-check="auto-fit"]::after { background: var(--accent); }
+  }
+
+  /* ===== CHROME ===== */
+  .deck-progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--accent); z-index: 100; transition: width .3s; pointer-events: none; }
+  .deck-dots {
+    position: fixed; right: clamp(12px, 2vw, 24px); top: 50%; transform: translateY(-50%); z-index: 100;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 6px; width: 32px;
+    max-height: min(70dvh, 560px); overflow-y: auto; border-radius: 10px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(6px); transition: width .2s;
+  }
+  .deck-dots:hover, .deck-dots:focus-within { align-items: stretch; width: min(260px, calc(100vw - 32px)); border: 1px solid var(--border); }
+  .deck-dot {
+    display: grid; grid-template-columns: 8px minmax(0,1fr); align-items: center; gap: 0; width: 20px; min-height: 24px;
+    padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-dim);
+    font: 500 12px/1.2 var(--font-mono); text-align: left; cursor: pointer;
+  }
+  .deck-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; justify-self: center; }
+  .deck-dot-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; text-overflow: ellipsis; transition: max-width .2s, opacity .2s; }
+  .deck-dots:hover .deck-dot, .deck-dots:focus-within .deck-dot { gap: 10px; width: 100%; }
+  .deck-dots:hover .deck-dot-label, .deck-dots:focus-within .deck-dot-label { max-width: 200px; opacity: 1; }
+  .deck-dot:hover { color: var(--text); }
+  .deck-dot[aria-current="true"] { color: var(--accent); }
+  .deck-dot[aria-current="true"]::before { opacity: 1; transform: scale(1.4); }
+  .deck-dot:focus-visible, .deck-panel__button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .deck-counter, .deck-hints { position: fixed; bottom: clamp(12px, 2vh, 24px); z-index: 100; font: 500 12px var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-counter { right: clamp(16px, 2vw, 28px); }
+  .deck-hints { left: 50%; transform: translateX(-50%); transition: opacity .5s; white-space: nowrap; }
+  .deck-hints.faded { opacity: 0; pointer-events: none; }
+  .deck-overlay { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; padding: 24px; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+  .deck-overlay.open { display: grid; }
+  .deck-panel { width: min(560px, 86vw); max-height: 80dvh; overflow: auto; padding: 16px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-family: var(--font-mono); box-shadow: 0 24px 64px rgba(0,0,0,.25); }
+  .deck-panel:focus { outline: none; }
+  .deck-panel__header { margin: 2px 10px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .deck-panel__button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: 14px/1.3 var(--font-body); text-align: left; cursor: pointer; }
+  /* Accent text on its own tint drops under 4.5:1; the tint carries the state, the text stays --text. */
+  .deck-panel__button:hover, .deck-panel__button[aria-current="true"] { background: var(--accent-dim); color: var(--text); }
+  .deck-panel__number { min-width: 22px; font: 500 12px/1.6 var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-help-row { display: flex; justify-content: space-between; gap: 24px; padding: 7px 10px; font-size: 13px; }
+  .deck-help-row kbd { padding: 2px 8px; border: 1px solid var(--border-bright); border-radius: 4px; font: inherit; }
+
+    /* ===== SKIN ===== */
+  .slide__hero { font: 400 clamp(48px, 10vw, 140px)/.94 var(--font-display); letter-spacing: -.035em; text-wrap: balance; max-width: 13ch; }
+  .slide__hero em { font-style: italic; color: var(--accent); }
+  .slide__heading { font: 400 clamp(30px, 4.6vw, 58px)/1.06 var(--font-display); letter-spacing: -.02em; text-wrap: balance; max-width: 26ch; }
+  .slide__body { font-size: clamp(18px, 2vw, 23px); line-height: 1.45; color: var(--text-dim); max-width: 44ch; text-wrap: pretty; }
+  .slide__label { font: 600 clamp(12px, 1.2vw, 14px) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .slide__meta { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 16px; border-top: 1px solid var(--border); font: 500 clamp(12px, 1.2vw, 14px) var(--font-mono); color: var(--text-dim); overflow-wrap: anywhere; }
+  .slide--title { justify-content: flex-end; }
+  .slide--right { align-items: flex-end; text-align: right; }
+  .slide--right .slide__body, .slide--right .slide__heading { margin-left: auto; }
+  .slide__number { position: absolute; right: clamp(32px, 8vw, 128px); top: 6vh; font: clamp(120px, 24vw, 300px)/.8 var(--font-display); color: var(--accent); }
+  .slide--right .slide__number { right: auto; left: clamp(32px, 8vw, 128px); }
+  code, .cmd { font: 600 .92em var(--font-mono); color: var(--text); background: var(--surface); padding: .08em .4em; border-radius: 4px; white-space: nowrap; }
+  figure { margin: 0; display: grid; gap: 12px; }
+  figcaption { font-size: clamp(15px, 1.5vw, 18px); color: var(--text-dim); max-width: 60ch; }
+
+  .slide__kpis { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1px; background: var(--border); border-block: 1px solid var(--border); }
+  .kpi { background: var(--bg); padding: clamp(16px, 3vh, 32px) clamp(12px, 2vw, 28px) clamp(16px, 3vh, 32px) 0; min-width: 0; }
+  .kpi + .kpi { padding-left: clamp(12px, 2vw, 28px); }
+  .slide__kpi-val { font: 400 clamp(44px, 6vw, 80px)/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kpi:first-child .slide__kpi-val { font-size: clamp(72px, 12vw, 168px); color: var(--accent); letter-spacing: -.03em; }
+  .slide__kpi-val small { font: 500 .3em var(--font-mono); color: var(--text-dim); letter-spacing: 0; }
+  .slide__kpi-label { margin-top: 12px; font: 500 clamp(12px, 1.2vw, 14px) var(--font-mono); color: var(--text-dim); }
+
+  /* numbered action list */
+  .steps { list-style: none; counter-reset: s; display: grid; gap: clamp(10px, 2vh, 18px); max-width: 52ch; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 2.2em 1fr auto; align-items: baseline; gap: 14px; padding-bottom: clamp(10px, 2vh, 18px); border-bottom: 1px solid var(--border); font-size: clamp(18px, 2.1vw, 25px); line-height: 1.3; }
+  .steps li::before { content: counter(s); font: 400 1.6em/1 var(--font-display); color: var(--accent); }
+  .steps .t { font: 600 clamp(12px, 1.2vw, 14px) var(--font-mono); color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .steps .sub { display: block; font-size: .72em; color: var(--text-dim); margin-top: 4px; }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .pipe__step { position: relative; padding: 18px 16px 18px 0; border-top: 2.5px solid var(--border-bright); }
+  .pipe__step::before { content: ''; position: absolute; top: -8px; left: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 2.5px solid var(--border-bright); }
+  .pipe__step.is-ok { border-top-color: var(--ok); } .pipe__step.is-ok::before { background: var(--ok); border-color: var(--ok); }
+  .pipe__step.is-fail::before { border-radius: 2px; transform: rotate(45deg); border-color: var(--risk); }
+  .pipe__step.is-hot { border-top-color: var(--accent); border-top-width: 3.5px; } .pipe__step.is-hot::before { border-color: var(--accent); background: var(--accent-dim); }
+  .pipe__k { font: 600 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); }
+  .pipe__t { font-size: clamp(16px, 1.6vw, 20px); font-weight: 600; margin-top: 6px; line-height: 1.25; }
+  .pipe__d { font-size: clamp(14px, 1.3vw, 16px); color: var(--text-dim); margin-top: 4px; line-height: 1.35; }
+  .is-fail .pipe__k { color: var(--risk); } .is-hot .pipe__k { color: var(--accent); }
+
+  /* small multiples */
+  .cards { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 1px; background: var(--border); border-block: 1px solid var(--border); }
+  .card { background: var(--bg); padding: clamp(14px, 2.6vh, 26px) clamp(12px, 1.8vw, 24px) clamp(14px, 2.6vh, 26px) 0; display: grid; align-content: start; gap: 8px; min-width: 0; }
+  .card + .card { padding-left: clamp(12px, 1.8vw, 24px); }
+  .card__t { font: 400 clamp(22px, 2.6vw, 32px)/1.1 var(--font-display); }
+  .card__d { font-size: clamp(15px, 1.5vw, 18px); color: var(--text-dim); line-height: 1.4; }
+  .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; border: 1.5px solid currentColor; }
+  .chip--risk { color: var(--risk); } .chip--ok { color: var(--ok); } .chip--acc { color: var(--accent); }
+
+  /* lanes: where the skills live */
+  .lane { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 0; }
+  .node { border: 1.5px solid var(--border-bright); border-radius: 8px; padding: clamp(12px, 2vh, 20px); display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .node.is-key { border: 3px solid var(--accent); box-shadow: 0 0 0 6px var(--accent-dim); }
+  .node__k { font: 600 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); }
+  .node__t { font-size: clamp(16px, 1.7vw, 21px); font-weight: 600; overflow-wrap: anywhere; }
+  .node__d { font-size: clamp(14px, 1.3vw, 16px); color: var(--text-dim); line-height: 1.35; }
+  .edge { display: grid; place-items: center; align-content: center; gap: 2px; padding: 0 clamp(8px, 1.4vw, 18px); font: 600 12px var(--font-mono); color: var(--text-dim); text-align: center; }
+  .edge::after { content: '→'; font: 400 28px/1 var(--font-body); color: var(--border-bright); }
+  .edge.is-hot { color: var(--accent); } .edge.is-hot::after { color: var(--accent); }
+
+  /* before / after */
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 40px); }
+  .ba__col { display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .bubble { border-radius: 10px; padding: clamp(14px, 2.2vh, 22px); font-size: clamp(16px, 1.6vw, 20px); line-height: 1.45; background: var(--surface); }
+  .bubble--before { color: var(--text-dim); border: 1.5px dashed var(--border-bright); background: transparent; }
+  .bubble--after { border: 2.5px solid var(--accent); background: var(--bg); }
+  .bubble ol { padding-left: 1.3em; }
+  .meter { white-space: nowrap; display: flex; align-items: center; gap: 10px; font: 600 12px var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .meter i { display: block; height: 8px; border-radius: 2px; background: var(--border-bright); }
+  .meter--acc i { background: var(--accent); }
+  .trig { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: clamp(15px, 1.5vw, 18px); color: var(--text-dim); }
+
+  /* tree for understand-anything */
+  .tree { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.3fr); align-items: center; }
+  .leaves { display: grid; gap: 10px; }
+  .leaf { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline; border-left: 2.5px solid var(--border-bright); padding: 6px 0 6px 14px; font-size: clamp(15px, 1.5vw, 18px); color: var(--text-dim); }
+
+  /* lookup table */
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: clamp(16px, 1.6vw, 20px); }
+  th { text-align: left; font: 600 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); padding: 0 16px 10px 0; border-bottom: 1.5px solid var(--border-bright); }
+  td { padding: clamp(8px, 1.5vh, 14px) 16px clamp(8px, 1.5vh, 14px) 0; border-bottom: 1px solid var(--border); vertical-align: baseline; }
+  td:first-child { color: var(--text-dim); }
+
+  /* diagram-type glyphs */
+  .types { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
+  .type { display: grid; gap: 8px; justify-items: start; font: 600 13px var(--font-mono); color: var(--text-dim); }
+  .type svg { width: 100%; max-width: 120px; height: auto; color: var(--text); }
+  .type.is-key svg { color: var(--accent); }
+
+  @media (max-height: 700px) { .slide { gap: 14px; } .slide__body { font-size: 17px; } }
+  @media (max-height: 600px) { .slide { padding: 24px clamp(24px, 6vw, 64px); } .slide__number { display: none; } .card__d, .pipe__d, .node__d { display: none; } }
+  @media (max-height: 500px) { .deck-dots { display: none; } }
+  @media (max-width: 900px) {
+    .pipe { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
+    .types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .slide { padding: 56px 22px 48px; justify-content: center; }
+    .slide__kpis, .cards { grid-template-columns: 1fr; }
+    .kpi + .kpi, .card + .card { padding-left: 0; }
+    .card { padding-block: 12px; }
+    .ba { grid-template-columns: 1fr; gap: 14px; }
+    .lane, .tree { grid-template-columns: 1fr; }
+    .edge { padding: 4px 0; } .edge::after { content: '↓'; font-size: 22px; }
+    .pipe { grid-template-columns: 1fr 1fr; }
+    .pipe__d, .card__d, .node__d, .bubble--before { font-size: 14px; }
+    .slide__number { font-size: 110px; top: 40px; opacity: .9; }
+    .slide--right { align-items: flex-start; text-align: left; }
+    .slide--right .slide__number { left: auto; right: 22px; }
+    .steps li { grid-template-columns: 1.8em 1fr; } .steps .t { grid-column: 2; }
+    .hide-sm { display: none; }
+    .deck-dots, .deck-hints { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+  <section class="slide slide--title">
+    <p class="slide__label reveal">Skills install · 9 Dec 2026</p>
+    <h1 class="slide__hero reveal">Five skills in. <em>One merge</em> left.</h1>
+    <p class="slide__meta reveal"><span>repo lhuliro/claude</span><span>branch claude/inspiring-bardeen-m1mtbu</span><span>this deck: caveman + i-have-adhd + visual-explainer</span></p>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Next action</p>
+    <h2 class="slide__heading reveal">Merge the branch first. Skills reach new sessions only after merge.</h2>
+    <ol class="steps reveal">
+      <li><span>Say “open the PR”<span class="sub">Claude opens it on lhuliro/claude.</span></span><span class="t">10 s</span></li>
+      <li><span>Tap <b>Merge</b> on GitHub<span class="sub">Same as the watch skill before.</span></span><span class="t">1 min</span></li>
+      <li><span>Start a new session<span class="sub">All skills load by themselves.</span></span><span class="t">30 s</span></li>
+    </ol>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">What happened</p>
+    <h2 class="slide__heading reveal">Instagram link failed. Five repo links worked.</h2>
+    <figure class="reveal">
+      <div class="pipe">
+        <div class="pipe__step is-fail"><div class="pipe__k">✗ blocked</div><div class="pipe__t">Instagram page</div><div class="pipe__d">Not shared with your account.</div></div>
+        <div class="pipe__step is-ok"><div class="pipe__k">✓ you</div><div class="pipe__t">5 repo links</div><div class="pipe__d">Pasted into chat.</div></div>
+        <div class="pipe__step is-ok"><div class="pipe__k">✓ download</div><div class="pipe__t">Cloned all 5</div><div class="pipe__d">Into a scratch folder.</div></div>
+        <div class="pipe__step is-ok"><div class="pipe__k">✓ check</div><div class="pipe__t">Read hooks + code</div><div class="pipe__d">Looked for network calls.</div></div>
+        <div class="pipe__step is-ok"><div class="pipe__k">✓ install</div><div class="pipe__t">Copied to <code>.claude/skills</code></div><div class="pipe__d">Plus 1 plugin in settings.</div></div>
+        <div class="pipe__step is-hot"><div class="pipe__k">◐ waiting</div><div class="pipe__t">Pushed branch</div><div class="pipe__d">Merge pending: your tap.</div></div>
+      </div>
+      <figcaption>Five of six steps done. The last one needs you.</figcaption>
+    </figure>
+  </section>
+  <section class="slide">
+    <h2 class="slide__heading reveal">About 45 skills found. 9 kept, plus 1 plugin.</h2>
+    <div class="slide__kpis reveal">
+      <div class="kpi"><div class="slide__kpi-val">9</div><div class="slide__kpi-label">skill folders installed</div></div>
+      <div class="kpi"><div class="slide__kpi-val">1</div><div class="slide__kpi-label">plugin · 9 /understand commands</div></div>
+      <div class="kpi"><div class="slide__kpi-val">6</div><div class="slide__kpi-label">cloud skills skipped</div></div>
+    </div>
+    <p class="slide__body reveal">Kept: caveman ×5, i-have-adhd, visual-explainer, archify ×2. Plugin: Understand-Anything.</p>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Left out on purpose</p>
+    <h2 class="slide__heading reveal">Three things skipped. You stay in control.</h2>
+    <div class="cards reveal">
+      <div class="card"><span class="chip chip--risk">✗ skipped</span><div class="card__t">Caveman Cloud skills</div><div class="card__d">Need a paid account. Route your AI traffic through their servers.</div></div>
+      <div class="card"><span class="chip chip--risk">✗ skipped</span><div class="card__t">Auto-on hooks</div><div class="card__d">Would switch caveman on every session. Now you switch it on.</div></div>
+      <div class="card"><span class="chip chip--ok">− trimmed</span><div class="card__t">Archify tests</div><div class="card__d">2&nbsp;MB of test files. Skills never use them.</div></div>
+    </div>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Where they live</p>
+    <h2 class="slide__heading reveal">Skills sit in your GitHub repo. Every session reads them.</h2>
+    <figure class="reveal">
+      <div class="lane">
+        <div class="node"><div class="node__k">now</div><div class="node__t">Branch</div><div class="node__d">claude/inspiring-bardeen-m1mtbu holds the skills.</div></div>
+        <div class="edge is-hot">merge</div>
+        <div class="node is-key"><div class="node__k">after your tap</div><div class="node__t">main</div><div class="node__d">Default branch. New sessions start here.</div></div>
+        <div class="edge">loads</div>
+        <div class="node"><div class="node__k">every time</div><div class="node__t">New Claude Code session</div><div class="node__d">Reads <code>.claude/skills</code> on start.</div></div>
+      </div>
+      <figcaption>Normal Claude app chats are separate. They need upload in Settings → Capabilities → Skills.</figcaption>
+    </figure>
+  </section>
+  <section class="slide slide--right">
+    <span class="slide__number" aria-hidden="true">01</span>
+    <p class="slide__label reveal">Talk style</p>
+    <h2 class="slide__heading reveal">Two skills change how Claude writes to you.</h2>
+    <p class="slide__body reveal">Caveman cuts words. I-have-ADHD shapes replies into actions. Both stay on until you say stop.</p>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Caveman · <code>/caveman</code></p>
+    <h2 class="slide__heading reveal">Same facts, a quarter of the words.</h2>
+    <figure class="reveal">
+      <div class="ba">
+        <div class="ba__col"><span class="chip">before</span><div class="bubble bubble--before">Sure! I’d be happy to help with that. The issue you’re experiencing is most likely being caused by the way the date check is written, which basically compares the values slightly incorrectly…</div><div class="meter"><i style="width:100%"></i>36 words</div></div>
+        <div class="ba__col"><span class="chip chip--acc">after</span><div class="bubble bubble--after">Bug in date check. Uses <code>&lt;</code>, needs <code>&lt;=</code>. Fix below.</div><div class="meter meter--acc"><i style="width:28%"></i>10 words</div></div>
+      </div>
+      <figcaption>Fix and reason survive. Filler goes.</figcaption>
+    </figure>
+    <div class="trig reveal"><span>on: <code>/caveman</code></span><span>shorter: <code>/ultracave</code></span><span>off: “normal mode”</span></div>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">I-have-ADHD · <code>/i-have-adhd</code></p>
+    <h2 class="slide__heading reveal">Every reply starts with what to do next.</h2>
+    <figure class="reveal">
+      <div class="ba">
+        <div class="ba__col"><span class="chip">before</span><div class="bubble bubble--before">There are a few things we could look at here. First, it might be worth thinking about how the branch works, and then at some point you may want to…</div></div>
+        <div class="ba__col"><span class="chip chip--acc">after</span><div class="bubble bubble--after"><b>Next: tap Merge. 1 min.</b><ol><li>Open PR link</li><li>Tap Merge</li><li>New session</li></ol>Step 1 of 3 done ✓</div></div>
+      </div>
+      <figcaption>Action on top, numbered steps, progress shown.</figcaption>
+    </figure>
+    <div class="trig reveal"><span>on: <code>/i-have-adhd</code> (only by you)</span><span>off: “stop adhd mode”</span></div>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Stack them</p>
+    <h2 class="slide__heading reveal">Both on: short replies you can act on right away.</h2>
+    <div class="cards reveal" style="--n:4">
+      <div class="card"><div class="card__t">Action first</div><div class="card__d">Top line is the next step.</div></div>
+      <div class="card"><div class="card__t">Minutes, not “a bit”</div><div class="card__d">Every task gets a real time.</div></div>
+      <div class="card"><div class="card__t">No side-tracks</div><div class="card__d">Extra issues come after, as one question.</div></div>
+      <div class="card"><div class="card__t">Wins shown</div><div class="card__d">“Step 2 of 3 done” every turn.</div></div>
+    </div>
+    <p class="slide__body reveal">This deck is written that way.</p>
+  </section>
+  <section class="slide slide--right">
+    <span class="slide__number" aria-hidden="true">02</span>
+    <p class="slide__label reveal">Visuals</p>
+    <h2 class="slide__heading reveal">Two skills turn answers into pages.</h2>
+    <p class="slide__body reveal">Visual Explainer makes explainers and slides. Archify makes exact diagrams. Ask in plain words; no command needed.</p>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Visual Explainer</p>
+    <h2 class="slide__heading reveal">You ask in a sentence. You get a page with pictures.</h2>
+    <figure class="reveal">
+      <div class="lane">
+        <div class="node"><div class="node__k">you say</div><div class="node__t">“Explain my training week visually”</div></div>
+        <div class="edge is-hot">builds</div>
+        <div class="node is-key"><div class="node__k">Claude makes</div><div class="node__t">One HTML page</div><div class="node__d">Charts, steps, tables. Opens on phone.</div></div>
+        <div class="edge">you</div>
+        <div class="node"><div class="node__k">use it</div><div class="node__t">Read, share, present</div><div class="node__d">Or ask for slides, like this deck.</div></div>
+      </div>
+      <figcaption>Trigger words: “explain visually”, “make slides”, “compare as a table”, “recap this”.</figcaption>
+    </figure>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Archify</p>
+    <h2 class="slide__heading reveal">Say “make a diagram of…”. Pick any shape.</h2>
+    <figure class="reveal">
+      <div class="types">
+        <div class="type is-key"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="25" width="28" height="20" rx="3"/><rect x="46" y="25" width="28" height="20" rx="3"/><rect x="88" y="25" width="28" height="20" rx="3"/><path d="M32 35h14M74 35h14"/></svg>flowchart</div>
+        <div class="type"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 35h108"/><circle cx="20" cy="35" r="5"/><circle cx="60" cy="35" r="5"/><circle cx="100" cy="35" r="5"/></svg>timeline</div>
+        <div class="type"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="46" y="4" width="28" height="16" rx="3"/><rect x="10" y="50" width="28" height="16" rx="3"/><rect x="82" y="50" width="28" height="16" rx="3"/><path d="M60 20v14H24v16M60 34h36v16"/></svg>tree</div>
+        <div class="type"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 4v62M100 4v62M20 20h80M100 38H20M20 56h80" stroke-dasharray="0"/></svg>sequence</div>
+        <div class="type"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="22" cy="35" r="14"/><circle cx="98" cy="35" r="14"/><path d="M36 28c16-10 32-10 48 0M84 42c-16 10-32 10-48 0"/></svg>states</div>
+        <div class="type"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 12h60M20 30h70M40 48h70"/></svg>waterfall</div>
+      </div>
+      <figcaption>Output: interactive page, light and dark, export as image or video. Works for routines and decisions too, not only code.</figcaption>
+    </figure>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Which one?</p>
+    <h2 class="slide__heading reveal">Story or slides: Visual Explainer. Exact diagram: Archify.</h2>
+    <div class="cards reveal" style="--n:2">
+      <div class="card"><span class="chip chip--acc">visual explainer</span><div class="card__t">Explain, recap, present</div><div class="card__d">Slide decks, explainers, comparisons, plans, animated walk-throughs.</div></div>
+      <div class="card"><span class="chip">archify</span><div class="card__t">Draw it exactly</div><div class="card__d">Flowcharts, timelines, trees, states. Export PNG, SVG or video. Sometimes offers a page; ignore if not wanted.</div></div>
+    </div>
+  </section>
+  <section class="slide slide--right">
+    <span class="slide__number" aria-hidden="true">03</span>
+    <p class="slide__label reveal">Code only</p>
+    <h2 class="slide__heading reveal">One plugin maps code projects. Skip it if you don’t code.</h2>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Understand-Anything · <code>/understand</code></p>
+    <h2 class="slide__heading reveal">Scan once, then ask the map anything.</h2>
+    <figure class="reveal">
+      <div class="tree">
+        <div class="node"><div class="node__k">step 1</div><div class="node__t"><code>/understand</code></div><div class="node__d">Scans a project.</div></div>
+        <div class="edge is-hot">builds</div>
+        <div class="node is-key"><div class="node__k">result</div><div class="node__t">Knowledge map</div><div class="node__d">Every file and how they connect.</div></div>
+        <div class="edge">feeds</div>
+        <div class="leaves">
+          <div class="leaf"><code>-chat</code><span>ask questions</span></div>
+          <div class="leaf"><code>-explain</code><span>one file, deep</span></div>
+          <div class="leaf"><code>-onboard</code><span>beginner guide</span></div>
+          <div class="leaf"><code>-dashboard</code><span>visual map</span></div>
+        </div>
+      </div>
+      <figcaption>Each command starts with <code>/understand</code>, e.g. <code>/understand-chat</code>. Loads from the next session.</figcaption>
+    </figure>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">What you gain</p>
+    <h2 class="slide__heading reveal">Less reading, faster starts, longer usage limit.</h2>
+    <div class="cards reveal" style="--n:4">
+      <div class="card"><span class="chip chip--ok">usage</span><div class="card__t">Limit lasts longer</div><div class="card__d">Fewer words out. Caveman’s own tests claim ~43% cheaper sessions.</div></div>
+      <div class="card"><span class="chip chip--ok">phone</span><div class="card__t">Less scrolling</div><div class="card__d">Short replies fit one screen.</div></div>
+      <div class="card"><span class="chip chip--ok">focus</span><div class="card__t">Start in seconds</div><div class="card__d">Next step always on top, with a time.</div></div>
+      <div class="card"><span class="chip chip--ok">share</span><div class="card__t">Pages, not text walls</div><div class="card__d">Send a deck or diagram to anyone.</div></div>
+    </div>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Cheat sheet</p>
+    <h2 class="slide__heading reveal">Pick by what you need.</h2>
+    <div class="table-scroll reveal">
+      <table>
+        <thead><tr><th>You want</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>Short answers</td><td><code>/caveman</code></td></tr>
+          <tr><td>Clear next step every time</td><td><code>/i-have-adhd</code></td></tr>
+          <tr><td>Topic explained with pictures</td><td>“explain … visually”</td></tr>
+          <tr><td>A presentation</td><td>“make slides about …”</td></tr>
+          <tr><td>Flowchart or timeline</td><td>“make a diagram of …”</td></tr>
+          <tr><td>Understand a code project</td><td><code>/understand</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="slide">
+    <p class="slide__label reveal">Do now · 3 steps · ~3 min</p>
+    <h2 class="slide__heading reveal">Merge, switch on, try one visual.</h2>
+    <ol class="steps reveal">
+      <li><span>Merge the branch<span class="sub">Say “open the PR”, then tap Merge.</span></span><span class="t">2 min</span></li>
+      <li><span>New session: <code>/i-have-adhd</code> then <code>/caveman</code></span><span class="t">10 s</span></li>
+      <li><span>Ask “explain … visually” about anything<span class="sub">Off switches: “normal mode”, “stop adhd mode”.</span></span><span class="t">1 min</span></li>
+    </ol>
+  </section>
+
+</div>
+
+<script>
+  // ===== DELIVERY CHECK (copy as is) =====
+  function autoFit() {
+    document.querySelectorAll('.slide__kpi-val').forEach(function(el) {
+      if (el.scrollWidth > el.clientWidth) {
+        el.style.transform = 'scale(' + el.clientWidth / el.scrollWidth + ')'; el.style.transformOrigin = 'left top';
+        el.closest('.slide').setAttribute('data-auto-fit', 'KPI value');
+      }
+    });
+    document.querySelectorAll('.slide--quote blockquote').forEach(function(el) {
+      var len = el.textContent.trim().length;
+      if (len > 150) {
+        el.style.fontSize = Math.max(16, Math.round(parseFloat(getComputedStyle(el).fontSize) * Math.max(.5, 150 / len))) + 'px';
+        el.closest('.slide').setAttribute('data-auto-fit', 'quote');
+      }
+    });
+  }
+  function checkSlideOverflow() {
+    var failures = [];
+    document.querySelectorAll('.slide').forEach(function(slide, i) {
+      var excess = Math.ceil(slide.scrollHeight - slide.clientHeight), fit = slide.getAttribute('data-auto-fit');
+      if (excess > 1 || fit) {
+        slide.setAttribute('data-slide-check', excess > 1 ? 'overflow' : 'auto-fit');
+        slide.setAttribute('data-slide-check-label', excess > 1 ? 'OVERFLOW — split or reduce (' + excess + 'px)' : 'AUTO-FIT USED — review budget (' + fit + ')');
+        failures.push('Slide ' + (i + 1) + ': ' + (excess > 1 ? 'vertical overflow ' + excess + 'px' : 'autoFit: ' + fit));
+      } else {
+        slide.removeAttribute('data-slide-check'); slide.removeAttribute('data-slide-check-label');
+      }
+    });
+    if (failures.length) console.error('Slide delivery check failed. ' + failures.join(' | ') + '. Split or reduce content; autoFit is only a safety net.');
+    else console.info('Slide delivery check passed: no vertical overflow or autoFit fallback.');
+    return failures;
+  }
+  function finishSlideRender() {
+    autoFit();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() { requestAnimationFrame(checkSlideOverflow); });
+  }
+
+  // ===== ENGINE (copy as is) =====
+  function SlideEngine() {
+    this.deck = document.querySelector('.deck');
+    this.slides = [].slice.call(document.querySelectorAll('.slide'));
+    this.current = 0; this.total = this.slides.length;
+    this.storeKey = ['visual-explainer:slide-deck', location.pathname, document.title, this.total].join(':');
+    this.buildChrome(); this.bindEvents(); this.observe(); this.restore(); this.update();
+  }
+  SlideEngine.prototype.titleOf = function(i) {
+    var el = this.slides[i].querySelector('.slide__hero,.slide__heading,blockquote');
+    var t = el ? el.textContent.trim().replace(/\s+/g, ' ') : 'Slide ' + (i + 1);
+    return t.length > 58 ? t.slice(0, 56) + '…' : t;
+  };
+  SlideEngine.prototype.make = function(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+  SlideEngine.prototype.buildChrome = function() {
+    var self = this;
+    this.bar = document.body.appendChild(this.make('div', 'deck-progress'));
+    var dots = this.make('nav', 'deck-dots'); dots.setAttribute('aria-label', 'Slide navigation');
+    this.slides.forEach(function(_, i) {
+      var title = self.titleOf(i), d = self.make('button', 'deck-dot');
+      d.type = 'button'; d.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + title);
+      d.appendChild(self.make('span', 'deck-dot-label', title)); d.onclick = function() { self.goTo(i); };
+      dots.appendChild(d);
+    });
+    document.body.appendChild(dots); this.dots = [].slice.call(dots.children);
+    this.counter = document.body.appendChild(this.make('div', 'deck-counter')); this.counter.setAttribute('aria-live', 'polite');
+    this.hints = document.body.appendChild(this.make('div', 'deck-hints', '← → · O outline · ? help'));
+    this.hintTimer = setTimeout(function() { self.hints.classList.add('faded'); }, 4500);
+    this.overlay = this.make('div', 'deck-overlay'); this.overlay.setAttribute('aria-hidden', 'true');
+    this.panel = this.make('div', 'deck-panel'); this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-modal', 'true'); this.panel.tabIndex = -1;
+    this.overlay.appendChild(this.panel); document.body.appendChild(this.overlay);
+    this.overlay.addEventListener('click', function(e) { if (e.target === self.overlay) self.closeOverlay(); });
+  };
+  SlideEngine.prototype.openOverlay = function(mode) {
+    var self = this, title = mode === 'help' ? 'Keyboard' : 'Outline';
+    this.panel.replaceChildren(this.make('div', 'deck-panel__header', title)); this.panel.setAttribute('aria-label', title);
+    if (mode === 'help') {
+      [['next', '→ / ↓ / Space'], ['previous', '← / ↑'], ['first / last', 'Home / End'], ['outline', 'O'], ['help', '?'], ['close', 'Esc']].forEach(function(r) {
+        var row = self.make('div', 'deck-help-row'); row.append(self.make('span', '', r[0]), self.make('kbd', '', r[1])); self.panel.appendChild(row);
+      });
+    } else {
+      this.slides.forEach(function(_, i) {
+        var b = self.make('button', 'deck-panel__button'); b.type = 'button';
+        if (i === self.current) b.setAttribute('aria-current', 'true');
+        b.append(self.make('span', 'deck-panel__number', String(i + 1)), self.make('span', '', self.titleOf(i)));
+        b.onclick = function() { self.goTo(i); self.closeOverlay(); }; self.panel.appendChild(b);
+      });
+    }
+    this.lastFocus = document.activeElement; this.overlay.classList.add('open'); this.overlay.setAttribute('aria-hidden', 'false'); this.panel.focus(); this.fadeHints();
+  };
+  SlideEngine.prototype.closeOverlay = function() {
+    this.overlay.classList.remove('open'); this.overlay.setAttribute('aria-hidden', 'true');
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  };
+  SlideEngine.prototype.bindEvents = function() {
+    var self = this;
+    document.addEventListener('keydown', function(e) {
+      if (e.target.closest('.diagram-shell,.fig-scroll,.table-scroll,.code-scroll,input,textarea,select,[contenteditable]')) return;
+      var open = self.overlay.classList.contains('open');
+      if (e.key === 'Escape' && open) { e.preventDefault(); self.closeOverlay(); return; }
+      if (e.key === 'o' || e.key === 'O' || e.key === '?') { e.preventDefault(); open ? self.closeOverlay() : self.openOverlay(e.key === '?' ? 'help' : 'outline'); return; }
+      if (open) return;
+      if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current + 1); }
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); self.goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); self.goTo(self.total - 1); }
+      self.fadeHints();
+    });
+    addEventListener('hashchange', function() { var i = self.fromHash(); if (i !== null && i !== self.current) self.goTo(i); });
+    var y0;
+    this.deck.addEventListener('touchstart', function(e) { y0 = e.touches[0].clientY; }, { passive: true });
+    this.deck.addEventListener('touchend', function(e) { var dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 50) self.goTo(self.current + (dy > 0 ? 1 : -1)); });
+  };
+  SlideEngine.prototype.fromHash = function() { var m = /^#(?:slide-)?(\d+)$/.exec(location.hash); var i = m ? +m[1] - 1 : -1; return i >= 0 && i < this.total ? i : null; };
+  SlideEngine.prototype.restore = function() {
+    var i = this.fromHash();
+    if (i === null) { try { var j = parseInt(localStorage.getItem(this.storeKey), 10); if (j > 0 && j < this.total) i = j; } catch (e) {} }
+    if (i) { var self = this; this.current = i; setTimeout(function() { self.slides[i].scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60); }
+  };
+  SlideEngine.prototype.observe = function() {
+    var self = this, obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('visible'); self.current = self.slides.indexOf(en.target); self.update(); } });
+    }, { threshold: .5 });
+    this.slides.forEach(function(s) { obs.observe(s); });
+  };
+  SlideEngine.prototype.goTo = function(i) { this.slides[Math.max(0, Math.min(i, this.total - 1))].scrollIntoView({ behavior: 'smooth' }); };
+  SlideEngine.prototype.update = function() {
+    var c = this.current, pct = Math.round((c + 1) / this.total * 100);
+    this.bar.style.width = pct + '%';
+    this.dots.forEach(function(d, i) { i === c ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    this.counter.textContent = (c + 1) + ' / ' + this.total + ' · ' + pct + '%';
+    // file:// pages throw on replaceState and storage can be blocked; keep the two independent.
+    try { history.replaceState(null, '', '#slide-' + (c + 1)); } catch (e) {}
+    try { localStorage.setItem(this.storeKey, String(c)); } catch (e) {}
+  };
+  SlideEngine.prototype.fadeHints = function() { clearTimeout(this.hintTimer); this.hints.classList.add('faded'); };
+
+  new SlideEngine();
+  finishSlideRender();
+</script>
+</body>
+</html>
