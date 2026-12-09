@@ -67,7 +67,13 @@ set_default WATCH_WHISPER_BACKEND whisperx
 set_default WATCH_WHISPERX_VAD pyannote # silero needs github.com via torch.hub, often blocked in sandboxes
 # Gemini key through the cloud proxy: if a network secret for generativelanguage.googleapis.com
 # is configured, the proxy injects the real key, so a placeholder is enough locally.
-if [ -n "${WATCH_GEMINI_VIA_PROXY:-}" ]; then set_default GEMINI_API_KEY proxy-injected; fi
+# Detect it automatically: with a placeholder key, a models call only succeeds if the proxy injected the real one.
+if [ -n "${WATCH_GEMINI_VIA_PROXY:-}" ] || [ "$(curl -s -o /dev/null -w '%{http_code}' -m 15 \
+     -H 'x-goog-api-key: proxy-injected' \
+     'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1' 2>/dev/null)" = "200" ]; then
+  set_default GEMINI_API_KEY proxy-injected
+  log "Gemini key available through the network proxy"
+fi
 
 # 4. WhisperX (local speech-to-text for reels without captions). ~30 s on a fresh container.
 if [ ! -f "$STATE_DIR/whisperx-venv/.deps-ok" ] || ! grep -q '^SETUP_COMPLETE=' "$CONFIG"; then
