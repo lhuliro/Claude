@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-register="editorial">
+<head>
+<title>66 book frameworks, on call — the wondelai skills</title>
+<meta name="claude:search" content="A visual guide to 66 Claude skills from the wondelai/skills repo: frameworks from business, marketing, UX, sales and coding books, plus 14 guided journeys. Shows how a skill kicks in, a create/improve/grow journey matrix, a catalogue of every skill with its book and trigger words, what you gain, and the costs. Editorial page with charts and tables.">
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+.shelves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
+.shelf h3 { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; }
+.shelf .cnt { font: 600 var(--t-label) var(--font-mono); color: var(--accent); }
+.shelf .blurb { color: var(--text-dim); margin: var(--s-1) 0 var(--s-3); }
+.shelf td small { display: block; color: var(--text-dim); margin-top: 2px; }
+.shelf td:first-child { width: 46%; }
+.shelf code { overflow-wrap: anywhere; }
+.jm { display: grid; grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-2); overflow: hidden; }
+.jm > div { background: var(--bg); padding: var(--s-3); min-width: 0; }
+.jh { font: 600 var(--t-label) var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); }
+.jr b { display: block; font-family: var(--font-display); font-size: 1.4em; font-weight: 400; color: var(--accent); }
+.jr small { color: var(--text-dim); }
+.jc { display: grid; gap: var(--s-1); }
+.jc code { overflow-wrap: anywhere; }
+.jc span { color: var(--text-dim); font-size: var(--t-small); }
+.codej { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
+.codej code { margin-right: var(--s-2); }
+.gains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.gain { border-top: 2px solid var(--border-bright); padding-top: var(--s-3); display: grid; gap: var(--s-2); align-content: start; }
+.gain h3 { margin: 0; }
+.gain .was { color: var(--text-dim); text-decoration: line-through; text-decoration-color: var(--border-bright); }
+.gain .now { font-weight: 600; }
+.gain code { overflow-wrap: anywhere; }
+.steps-do { counter-reset: n; list-style: none; padding: 0; display: grid; gap: var(--s-3); }
+.steps-do li { counter-increment: n; display: grid; grid-template-columns: 2em 1fr auto; gap: var(--s-3); align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: var(--s-3); }
+.steps-do li::before { content: counter(n); font-family: var(--font-display); font-size: 1.6em; color: var(--accent); }
+.steps-do .t { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); white-space: nowrap; }
+@media (max-width: 860px) { .shelves, .gains { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .jm { grid-template-columns: 1fr; }
+  .jm .jh { display: none; }
+  .jr { background: var(--surface) !important; }
+  .steps-do li { grid-template-columns: 2em 1fr; } .steps-do .t { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+<nav class="ve-toc" aria-label="Sections"><div><a href="#how">How</a><a href="#journeys">Journeys</a><a href="#catalogue">All 52</a><a href="#gain">Gain</a><a href="#cost">Cost</a><a href="#next">Next</a></div><span class="pos"></span></nav>
+<main>
+  <header>
+    <p class="eyebrow">wondelai/skills · installed 10 Dec 2026</p>
+    <h1><span class="num">66</span> book frameworks, on call</h1>
+    <p class="lead">Name your problem. The matching book's method answers. <b>52 single-book skills plus 14 guided journeys.</b></p>
+    <p class="meta">source github.com/wondelai/skills · MIT · pure text, no scripts</p>
+  </header>
+
+  <figure>
+    <div class="kpis">
+      <div class="kpi"><span class="ve-label">Book skills</span><span class="val"><span data-count="52">52</span></span><ve-bars max="14" label="Book skills per shelf: UX 10, code 8, systems 6, strategy 6, product 5, discovery 6, marketing 5, sales 4, team 2"><ve-bar value="10">UX/design</ve-bar><ve-bar value="8">Code</ve-bar><ve-bar value="6">Systems</ve-bar><ve-bar value="6">Strategy</ve-bar><ve-bar value="5">Product</ve-bar><ve-bar value="6">Discovery</ve-bar><ve-bar value="5">Marketing</ve-bar><ve-bar value="4">Sales</ve-bar><ve-bar value="2">Team</ve-bar></ve-bars></div>
+      <div class="kpi"><span class="ve-label">Guided journeys</span><span class="val"><span data-count="14">14</span></span><ve-bars max="14" label="Journeys by target: business 3, app 3, website 3, code 4, one funnel 1"><ve-bar value="3">business</ve-bar><ve-bar value="3">app</ve-bar><ve-bar value="3">website</ve-bar><ve-bar value="4" hot>code</ve-bar><ve-bar value="1">funnel</ve-bar></ve-bars></div>
+    </div>
+    <figcaption><span class="fig-n"></span>UX and code shelves are the biggest. Journeys chain several books into one guided plan.</figcaption>
+  </figure>
+
+  <section id="how">
+    <div class="sec-head"><p class="ve-label caps">How</p><h2>You describe the problem; the right book's method loads</h2></div>
+    <figure class="ve-steps">
+      <ve-flow label="You say a problem, Claude matches a skill description, loads the book's method, and returns a concrete output.">
+        <ve-node id="you" at="1 1" sub="plain words" data-s="1">You</ve-node>
+        <ve-node id="match" at="2 1" sub="checks list" data-s="2">Claude</ve-node>
+        <ve-node id="skill" at="3 1" sub="cro-methodology" key data-s="3">Skill</ve-node>
+        <ve-node id="out" at="4 1" sub="audit + A/B plan" data-s="4">Output</ve-node>
+        <ve-edge from="you" to="match" label="asks" data-s="1"/>
+        <ve-edge from="match" to="skill" label="matches" hot data-s="2"/>
+        <ve-edge from="skill" to="out" label="applies book" data-s="3"/>
+      </ve-flow>
+      <div class="ve-player"><ol class="ve-cap"><li data-n="1/4">You say “my landing page isn't converting”.</li><li data-n="2/4">Claude compares your words with every skill's trigger list.</li><li data-n="3/4">cro-methodology matches. Its book method loads.</li><li data-n="4/4">You get a funnel audit and A/B test ideas, not generic tips.</li></ol><button data-go="-1" aria-label="Previous step">‹</button><button data-play aria-label="Play">▶</button><input type="range" aria-label="Step"><button data-go="1" aria-label="Next step">›</button></div>
+      <figcaption><span class="fig-n"></span>No command needed. Trigger words are in the catalogue below; naming the skill also works.</figcaption>
+    </figure>
+  </section>
+
+  <section id="journeys">
+    <div class="sec-head"><p class="ve-label caps">Journeys</p><h2>Journeys chain 6–10 books and keep notes between chats</h2></div>
+    <figure>
+      <div class="jm"><div class="jh"></div><div class="jh">business</div><div class="jh">app</div><div class="jh">website</div><div class="jr"><b>create</b><small>nothing yet</small></div><div class="jc"><code>create-business</code><span>idea to priced, positioned business</span></div><div class="jc"><code>create-app</code><span>idea to validated first version</span></div><div class="jc"><code>create-website</code><span>blank page to converting site</span></div><div class="jr"><b>improve</b><small>exists, works badly</small></div><div class="jc"><code>improve-business</code><span>plateau to diagnosis and rhythm</span></div><div class="jc"><code>improve-app</code><span>rough app to smooth product</span></div><div class="jc"><code>improve-website</code><span>underperforming site to fix list</span></div><div class="jr"><b>grow</b><small>works, needs more</small></div><div class="jc"><code>grow-business</code><span>lumpy revenue to repeatable growth</span></div><div class="jc"><code>grow-app</code><span>signups who vanish to habit loop</span></div><div class="jc"><code>grow-website</code><span>traffic to buyers and leads</span></div></div>
+      <figcaption><span class="fig-n"></span>Pick row by stage, column by what you have. Each journey asks questions and writes progress to <code>docs/*.md</code>, so it resumes later.</figcaption>
+    </figure>
+    <p>Five more journeys cover code:</p>
+    <ul class="codej"><li><code>design-code-architecture</code> plan a new app&#x27;s structure</li><li><code>improve-code-quality</code> harden a vibe-coded prototype</li><li><code>remove-technical-debt</code> make old code safe to change</li><li><code>architecture-optimization</code> make a slow app fast</li><li><code>conversion-optimization</code> fix one leaking signup or checkout flow</li></ul>
+  </section>
+
+  <section id="catalogue">
+    <div class="sec-head"><p class="ve-label caps">All 52</p><h2>Every book skill: what it does and the words that start it</h2></div>
+    <div class="shelves"><div class="shelf" id="shelf-ux"><h3>UX and design <span class="cnt">10</span></h3><p class="blurb">Make screens clear, calm and good-looking.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>design-everyday-things</code><small>The Design of Everyday Things</small></td><td>Finds why people get confused and fixes it<small>say: “why is this confusing”</small></td></tr><tr><td><code>ux-heuristics</code><small>Nielsen heuristics, Don&#x27;t Make Me Think</small></td><td>Usability audit, issue by issue<small>say: “usability audit”</small></td></tr><tr><td><code>refactoring-ui</code><small>Refactoring UI</small></td><td>Fixes spacing, color and hierarchy<small>say: “my UI looks off”</small></td></tr><tr><td><code>web-typography</code><small>Web typography practice</small></td><td>Picks and pairs fonts, sets sizes<small>say: “font pairing”</small></td></tr><tr><td><code>microinteractions</code><small>Microinteractions</small></td><td>Designs buttons, toggles, loading states<small>say: “button feedback”</small></td></tr><tr><td><code>ios-hig-design</code><small>Apple Human Interface Guidelines</small></td><td>Native iPhone and iPad screens<small>say: “iPhone app layout”</small></td></tr><tr><td><code>top-design</code><small>Awwwards-level studio practice</small></td><td>Cinematic sites, scroll animation<small>say: “make my site stunning”</small></td></tr><tr><td><code>steve-jobs-design-review</code><small>Steve Jobs&#x27;s design standards</small></td><td>Ruthless simplicity review<small>say: “what would Steve do”</small></td></tr><tr><td><code>hooked-ux</code><small>Hooked</small></td><td>Habit loop: trigger, action, reward<small>say: “users aren&#x27;t coming back”</small></td></tr><tr><td><code>improve-retention</code><small>Tiny Habits (B=MAP)</small></td><td>Finds why users quit after signup<small>say: “users don&#x27;t stick”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-code"><h3>Code craft <span class="cnt">8</span></h3><p class="blurb">Code that is safe to change.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>clean-code</code><small>Clean Code</small></td><td>Names, small functions, error handling<small>say: “clean up this code”</small></td></tr><tr><td><code>refactoring-patterns</code><small>Refactoring</small></td><td>Named, safe restructuring moves<small>say: “refactor this”</small></td></tr><tr><td><code>working-with-legacy-code</code><small>Working Effectively with Legacy Code</small></td><td>Adds tests to untested code first<small>say: “no tests, scared to touch”</small></td></tr><tr><td><code>pragmatic-programmer</code><small>The Pragmatic Programmer</small></td><td>DRY, tracer bullets, craft habits<small>say: “best practices”</small></td></tr><tr><td><code>software-design-philosophy</code><small>A Philosophy of Software Design</small></td><td>Deep modules, less complexity<small>say: “API too complex”</small></td></tr><tr><td><code>domain-driven-design</code><small>Domain-Driven Design</small></td><td>Code shaped like the business<small>say: “split this big system”</small></td></tr><tr><td><code>technical-documentation</code><small>Google developer docs style</small></td><td>Writes and audits docs<small>say: “improve our docs”</small></td></tr><tr><td><code>harness-audit</code><small>Wondel.ai&#x27;s own method</small></td><td>Scores a repo&#x27;s AI-agent setup<small>say: “audit my Claude setup”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-sys"><h3>Systems and architecture <span class="cnt">6</span></h3><p class="blurb">Apps that scale and survive outages.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>clean-architecture</code><small>Clean Architecture</small></td><td>Layers: where business logic goes<small>say: “where should this logic go”</small></td></tr><tr><td><code>system-design</code><small>System design interview practice</small></td><td>Caches, queues, load balancers<small>say: “scale this”</small></td></tr><tr><td><code>ddia-systems</code><small>Designing Data-Intensive Applications</small></td><td>Picks databases, fixes consistency<small>say: “SQL or NoSQL”</small></td></tr><tr><td><code>release-it</code><small>Release It!</small></td><td>Timeouts, retries, circuit breakers<small>say: “production outage”</small></td></tr><tr><td><code>high-perf-browser</code><small>High Performance Browser Networking</small></td><td>Speeds up slow web pages<small>say: “my site is slow”</small></td></tr><tr><td><code>team-topologies</code><small>Team Topologies</small></td><td>Team shapes for fast flow<small>say: “team boundaries”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-strat"><h3>Strategy and growth <span class="cnt">6</span></h3><p class="blurb">Where to play and how to win.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>good-strategy-bad-strategy</code><small>Good Strategy Bad Strategy</small></td><td>Diagnosis, policy, action; spots fluff<small>say: “is this actually a strategy”</small></td></tr><tr><td><code>blue-ocean-strategy</code><small>Blue Ocean Strategy</small></td><td>Escapes crowded markets<small>say: “the market is too crowded”</small></td></tr><tr><td><code>obviously-awesome</code><small>Obviously Awesome</small></td><td>Product positioning<small>say: “how do we position this”</small></td></tr><tr><td><code>crossing-the-chasm</code><small>Crossing the Chasm</small></td><td>From early adopters to mainstream<small>say: “growth stalled after early adopters”</small></td></tr><tr><td><code>cold-start-problem</code><small>The Cold Start Problem</small></td><td>Network effects, first users<small>say: “chicken and egg”</small></td></tr><tr><td><code>traction-eos</code><small>Traction (EOS)</small></td><td>Company operating system, quarterly rocks<small>say: “set up EOS”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-prod"><h3>Product strategy <span class="cnt">5</span></h3><p class="blurb">Know what customers pay for.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>jobs-to-be-done</code><small>Competing Against Luck</small></td><td>The job customers hire you for<small>say: “what job does this solve”</small></td></tr><tr><td><code>mom-test</code><small>The Mom Test</small></td><td>Interviews people can&#x27;t lie in<small>say: “validate my idea”</small></td></tr><tr><td><code>lean-analytics</code><small>Lean Analytics</small></td><td>One metric that matters<small>say: “what should we track”</small></td></tr><tr><td><code>monetizing-innovation</code><small>Monetizing Innovation</small></td><td>Pricing from willingness to pay<small>say: “how much should we charge”</small></td></tr><tr><td><code>negotiation</code><small>Never Split the Difference</small></td><td>Calibrated questions, Ackerman offers<small>say: “salary negotiation”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-disc"><h3>Product discovery <span class="cnt">6</span></h3><p class="blurb">Test ideas before building them.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>lean-startup</code><small>The Lean Startup</small></td><td>MVPs, pivot or persevere<small>say: “MVP scope”</small></td></tr><tr><td><code>design-sprint</code><small>Sprint</small></td><td>5-day prototype and user test<small>say: “should we build this”</small></td></tr><tr><td><code>continuous-discovery</code><small>Continuous Discovery Habits</small></td><td>Weekly customer interviews<small>say: “we build things nobody uses”</small></td></tr><tr><td><code>inspired-product</code><small>Inspired</small></td><td>Empowered teams, not feature lists<small>say: “what should we build”</small></td></tr><tr><td><code>lean-ux</code><small>Lean UX</small></td><td>Design as hypotheses and experiments<small>say: “design hypothesis”</small></td></tr><tr><td><code>37signals-way</code><small>Getting Real, Rework, Shape Up</small></td><td>Build less, six-week cycles<small>say: “how do we ship faster”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-mkt"><h3>Marketing <span class="cnt">5</span></h3><p class="blurb">Get noticed and get leads.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>one-page-marketing</code><small>The 1-Page Marketing Plan</small></td><td>Whole plan, stranger to fan<small>say: “marketing plan”</small></td></tr><tr><td><code>storybrand-messaging</code><small>Building a StoryBrand</small></td><td>Customer-as-hero website copy<small>say: “brand message”</small></td></tr><tr><td><code>cro-methodology</code><small>Conversion Rate Experts&#x27; method</small></td><td>Landing page audit, A/B tests<small>say: “landing page isn&#x27;t converting”</small></td></tr><tr><td><code>scorecard-marketing</code><small>Scorecard Marketing</small></td><td>Quiz funnels that collect leads<small>say: “quiz funnel”</small></td></tr><tr><td><code>contagious</code><small>Contagious (STEPPS)</small></td><td>Makes things people share<small>say: “make this spread”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-sales"><h3>Sales and influence <span class="cnt">4</span></h3><p class="blurb">Make people say yes, honestly.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>hundred-million-offers</code><small>$100M Offers</small></td><td>Offer people can&#x27;t refuse<small>say: “people say it&#x27;s too expensive”</small></td></tr><tr><td><code>influence-psychology</code><small>Influence</small></td><td>Seven persuasion principles<small>say: “make my copy more persuasive”</small></td></tr><tr><td><code>made-to-stick</code><small>Made to Stick</small></td><td>Pitches people remember<small>say: “make it memorable”</small></td></tr><tr><td><code>predictable-revenue</code><small>Predictable Revenue</small></td><td>Outbound B2B sales machine<small>say: “outbound sales”</small></td></tr></tbody></table></div></div><div class="shelf" id="shelf-team"><h3>Team and leadership <span class="cnt">2</span></h3><p class="blurb">Run people well.</p><div class="ve-table"><table><thead><tr><th>Skill · book</th><th>Does · say</th></tr></thead><tbody><tr><td><code>high-output-management</code><small>High Output Management</small></td><td>1:1s, OKRs, delegation<small>say: “how do I run a 1:1”</small></td></tr><tr><td><code>drive-motivation</code><small>Drive</small></td><td>Autonomy, mastery, purpose<small>say: “my team is disengaged”</small></td></tr></tbody></table></div></div></div>
+  </section>
+
+  <section id="gain">
+    <div class="sec-head"><p class="ve-label caps">Gain</p><h2>Expert method instead of generic advice</h2></div>
+    <div class="gains">
+      <div class="gain"><span class="chip ok">start</span><h3>Business idea</h3><p class="was">“Sounds great, go for it.”</p><p class="now">Interviews, positioning, price, first market.</p><code>create-business</code></div>
+      <div class="gain"><span class="chip ok">sell</span><h3>Website or pitch</h3><p class="was">Copy that lists features.</p><p class="now">Customer-as-hero message, offer, tested page.</p><code>create-website · storybrand-messaging</code></div>
+      <div class="gain"><span class="chip ok">ask</span><h3>Salary or deal</h3><p class="was">Split the difference.</p><p class="now">Calibrated questions, planned offers.</p><code>negotiation</code></div>
+      <div class="gain"><span class="chip ok">design</span><h3>App or page looks off</h3><p class="was">“Make it pop.”</p><p class="now">Spacing, hierarchy, type fixed by rule.</p><code>refactoring-ui · ux-heuristics</code></div>
+      <div class="gain"><span class="chip ok">code</span><h3>Vibe-coded project</h3><p class="was">Scared to touch it.</p><p class="now">Tests first, then safe clean-up.</p><code>improve-code-quality</code></div>
+      <div class="gain"><span class="chip ok">lead</span><h3>Team or project</h3><p class="was">Meetings, no output.</p><p class="now">1:1s, OKRs, a quarterly rhythm.</p><code>high-output-management · traction-eos</code></div>
+    </div>
+  </section>
+
+  <section id="cost">
+    <div class="sec-head"><p class="ve-label caps">Cost</p><h2>66 skills crowd the skill list</h2></div>
+    <figure>
+      <div class="frame"><ve-stack label="In this session, 36 new skills showed full descriptions and 30 showed only their names"><ve-bar value="36">full description</ve-bar><ve-bar value="30" hot>name only</ve-bar></ve-stack></div>
+      <figcaption><span class="fig-n"></span>Claude Code's skill list hit its size limit: 30 skills show by name only. Those trigger reliably by name, less by topic.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Context:</b> all 66 descriptions are about 49,000 characters, roughly 12,000 tokens, each time the list loads.</li>
+      <li><b>One script:</b> <code>harness-audit</code> suggests running <code>npx @wondelai/harness-audit</code>. That downloads code I did not review; decline it if unsure.</li>
+      <li><b>Files:</b> journeys write notes into a <code>docs/</code> folder of the project you work in.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <div class="sec-head"><p class="ve-label caps">Next</p><h2>Three steps to use them everywhere</h2></div>
+    <ol class="steps-do">
+      <li><span>Merge the PR so new Claude Code sessions load them</span><span class="t">1 min</span></li>
+      <li><span>Remove the old “Book skills” plugin, then upload the shelf ZIPs you want</span><span class="t">1 min</span></li>
+      <li><span>Try one: “help me position my product” or “run create-business”</span><span class="t">2 min</span></li>
+    </ol>
+  </section>
+
+  <section class="sources" aria-label="Sources"><p class="ve-label caps">Sources</p><p><a href="https://github.com/wondelai/skills">github.com/wondelai/skills</a> commit 436074a · skill descriptions read from each SKILL.md</p></section>
+</main>
+</body>
+</html>
